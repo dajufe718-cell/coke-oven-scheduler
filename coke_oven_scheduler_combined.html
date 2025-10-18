@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Planificación de Hornos de Coque</title>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .navigation {
+            background: #ecf0f1;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .nav-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .current-date {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-generate {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .no-schedule {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: #34495e;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #ecf0f1;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background: #f0f0f0;
+        }
+
+        td {
+            padding: 12px 15px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .oven-number {
+            font-weight: 700;
+            color: #3498db;
+            font-size: 16px;
+        }
+
+        .time {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .delay-input {
+            width: 100px;
+            padding: 6px 10px;
+            border: 2px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+            text-align: center;
+            transition: border 0.3s;
+        }
+
+        .delay-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .delay-positive {
+            background: #ffe5e5;
+        }
+
+        .delay-negative {
+            background: #e5ffe5;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .affected-row {
+            background: #fff3cd !important;
+        }
+
+        .affected-row:hover {
+            background: #ffe69c !important;
+        }
+
+        .deviation-label {
+            color: #e74c3c;
+            font-weight: 600;
+            font-size: 12px;
+            display: block;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>🏭 Sistema de Planificación de Hornos de Coque</h1>
+</div>
+<div class="navigation">
+<div class="action-buttons">
+<button class="btn btn-delete" id="deleteBtn">Eliminar programación</button>
+</div>
+<div class="date-nav">
+<button class="nav-btn" id="prevDay">◀</button>
+<div class="current-date" id="currentDate"></div>
+<button class="nav-btn" id="nextDay">▶</button>
+</div>
+<div class="action-buttons">
+<button class="btn btn-generate" id="generateBtn" style="display: none;">Generar planificación</button>
+</div>
+</div>
+<div class="content" id="content">
+<div class="no-schedule">Cargando...</div>
+</div>
+</div>
+<script>
+        // Constantes
+        const OVEN_SEQUENCE = [1, 6, 11, 16, 21, 3, 8, 13, 18, 5, 10, 15, 20, 2, 7, 12, 17, 22, 4, 9, 14, 19, 5];
+        const DAILY_PUSHES = 33;
+        const STANDARD_COKING_TIME = 15 * 60 + 45; // minutos
+        const ADJUSTMENT_TIME = 15; // minutos de recuperación por ciclo
+        const MANEUVER_TIME = 25; // minutos de maniobra disponibles entre empujes
+
+        // Estado de la aplicación
+        let currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0);
+
+        // Funciones de utilidad
+        function formatDate(date) {
+            const d = new Date(date);
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function formatDuration(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours}h ${mins}m`;
+        }
+
+        function addMinutes(date, minutes) {
+            return new Date(date.getTime() + minutes * 60000);
+        }
+
+        // Gestión de localStorage
+        function saveSchedule(dateKey, schedule) {
+            const data = JSON.parse(localStorage.getItem('cokeOvenSchedules') || '{}');
+            data[dateKey] = schedule;
+            localStorage.setItem('cokeOvenSchedules', JSON.stringify(data));
+        }
+
+        function loadSchedule(dateKey) {
+            const data = JSON.parse(localStorage.getItem('cokeOvenSchedules') || '{}');
+            return data[dateKey] || null;
+        }
+
+        function deleteSchedule(dateKey) {
+            const data = JSON.parse(localStorage.getItem('cokeOvenSchedules') || '{}');
+            delete data[dateKey];
+            localStorage.setItem('cokeOvenSchedules', JSON.stringify(data));
+        }
+
+        function deleteFutureSchedules() {
+            const data = JSON.parse(localStorage.getItem('cokeOvenSchedules') || '{}');
+            const currentKey = getDateKey(currentDate);
+
+            Object.keys(data).forEach(key => {
+                if (key >= currentKey) {
+                    delete data[key];
+                }
+            });
+
+            localStorage.setItem('cokeOvenSchedules', JSON.stringify(data));
+        }
+
+        // Generación de planificación
+        function generateSchedule(date) {
+            const prevDate = new Date(date);
+            prevDate.setDate(prevDate.getDate() - 1);
+            const prevSchedule = loadSchedule(getDateKey(prevDate));
+
+            let theoreticalStartTime = new Date(date);
+            theoreticalStartTime.setHours(6, 0, 0, 0); // Día teórico empieza a las 6:00 AM
+            
+            let actualStartTime = new Date(theoreticalStartTime);
+            let ovenIndex = 0;
+
+            const timeBetweenPushes = STANDARD_COKING_TIME / DAILY_PUSHES;
+
+            // Si hay programación previa, continuar desde el último empuje
+            if (prevSchedule && prevSchedule.pushes.length > 0) {
+                const lastPush = prevSchedule.pushes[prevSchedule.pushes.length - 1];
+                
+                // Hora teórica del último empuje del día anterior
+                const theoreticalLastPushTime = new Date(lastPush.pushTime);
+                
+                // Hora real del último empuje (con el retraso aplicado)
+                const actualLastPushTime = addMinutes(theoreticalLastPushTime, lastPush.delay || 0);
+                
+                ovenIndex = (OVEN_SEQUENCE.indexOf(lastPush.oven) + 1) % OVEN_SEQUENCE.length;
+
+                // Calcular siguiente empuje teórico y real
+                const theoreticalNextPush = addMinutes(theoreticalLastPushTime, timeBetweenPushes);
+                const actualNextPush = addMinutes(actualLastPushTime, timeBetweenPushes);
+                
+                // Ajustar si el empuje teórico cae antes de las 6 AM del nuevo día
+                const sixAM = new Date(date);
+                sixAM.setHours(6, 0, 0, 0);
+                
+                if (theoreticalNextPush < sixAM) {
+                    theoreticalStartTime = sixAM;
+                    actualStartTime = sixAM;
+                } else {
+                    theoreticalStartTime = theoreticalNextPush;
+                    actualStartTime = actualNextPush;
+                }
+            }
+
+            const pushes = [];
+            let currentTheoretical = new Date(theoreticalStartTime);
+            let currentActual = new Date(actualStartTime);
+
+            for (let i = 0; i < DAILY_PUSHES; i++) {
+                const oven = OVEN_SEQUENCE[ovenIndex];
+                
+                // Calcular la desviación respecto al horario teórico
+                const deviationMinutes = (currentActual - currentTheoretical) / 60000;
+                
+                // Determinar si este empuje está afectado (fuera del margen de maniobra)
+                let isAffected = Math.abs(deviationMinutes) > MANEUVER_TIME;
+                
+                // Si está retrasado, intentar recuperar hasta 15 minutos
+                let adjustedActual = new Date(currentActual);
+                if (deviationMinutes > MANEUVER_TIME) {
+                    const recovery = Math.min(deviationMinutes - MANEUVER_TIME, ADJUSTMENT_TIME);
+                    adjustedActual = addMinutes(currentActual, -recovery);
+                }
+                
+                const pushTime = adjustedActual;
+                const loadTime = addMinutes(pushTime, -STANDARD_COKING_TIME);
+                
+                // Calcular desviación después del ajuste
+                const finalDeviation = (adjustedActual - currentTheoretical) / 60000;
+                
+                pushes.push({
+                    oven: oven,
+                    loadTime: loadTime.toISOString(),
+                    pushTime: pushTime.toISOString(),
+                    cokingTime: STANDARD_COKING_TIME,
+                    delay: 0,
+                    theoreticalDelay: Math.round(finalDeviation),
+                    pushNumber: i + 1
+                });
+
+                // Avanzar tiempos
+                currentTheoretical = addMinutes(currentTheoretical, timeBetweenPushes);
+                currentActual = addMinutes(adjustedActual, timeBetweenPushes);
+                
+                ovenIndex = (ovenIndex + 1) % OVEN_SEQUENCE.length;
+            }
+
+            return { pushes };
+        }
+
+        // Renderizado
+        function renderSchedule(schedule) {
+            const content = document.getElementById('content');
+
+            if (!schedule) {
+                content.innerHTML = `
+                    <div class="no-schedule">
+                        Sin programación de deshornes para este día.
+                    </div>
+                `;
+                document.getElementById('generateBtn').style.display = 'block';
+                document.getElementById('deleteBtnRight').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('generateBtn').style.display = 'block';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const isFuture = currentDate >= today;
+            document.getElementById('deleteBtnRight').style.display = isFuture ? 'block' : 'none';
+
+            const totalDelay = schedule.pushes.reduce((sum, p) => sum + (p.delay || 0), 0);
+            const avgCokingTime = schedule.pushes.reduce((sum, p) => sum + p.cokingTime, 0) / schedule.pushes.length;
+
+            content.innerHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">${schedule.pushes.length}</div>
+                        <div class="stat-label">Empujes programados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${formatDuration(Math.round(avgCokingTime))}</div>
+                        <div class="stat-label">Tiempo medio de coquización</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: ${totalDelay > 0 ? '#ff6b6b' : totalDelay < 0 ? '#51cf66' : 'white'}">${totalDelay > 0 ? '+' : ''}${totalDelay} min</div>
+                        <div class="stat-label">Desviación total</div>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Horno</th>
+                            <th>Hora de Carga</th>
+                            <th>Hora de Empuje</th>
+                            <th>Tiempo de Coquización</th>
+                            <th>Retraso/Adelanto (min)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTable"></tbody>
+                </table>
+            `;
+
+            const tbody = document.getElementById('scheduleTable');
+            schedule.pushes.forEach((push, index) => {
+                const row = document.createElement('tr');
+                const delayClass = push.delay > 0 ? 'delay-positive' : push.delay < 0 ? 'delay-negative' : '';
+                
+                // Marcar visualmente si está fuera del tiempo de maniobra
+                const isAffected = Math.abs(push.theoreticalDelay || 0) > MANEUVER_TIME;
+                const affectedStyle = isAffected ? 'background: #fff3cd;' : '';
+                
+                row.innerHTML = `
+                    <td class="oven-number" style="${affectedStyle}">${push.oven}${isAffected ? ' ⚠️' : ''}</td>
+                    <td class="time" style="${affectedStyle}">${formatTime(new Date(push.loadTime))}</td>
+                    <td class="time" style="${affectedStyle}">${formatTime(new Date(push.pushTime))}</td>
+                    <td style="${affectedStyle}">${formatDuration(push.cokingTime)}</td>
+                    <td style="${affectedStyle}">
+                        <input type="number" 
+                               class="delay-input ${delayClass}" 
+                               value="${push.delay || 0}" 
+                               data-index="${index}"
+                               step="1">
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Event listeners para inputs de delay
+            document.querySelectorAll('.delay-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const delay = parseInt(e.target.value) || 0;
+                    
+                    schedule.pushes[index].delay = delay;
+                    
+                    // Recalcular horarios de los empujes siguientes considerando el retraso
+                    recalculateSchedule(schedule, index);
+                    
+                    // Actualizar clase de color
+                    e.target.className = 'delay-input';
+                    if (delay > 0) e.target.classList.add('delay-positive');
+                    else if (delay < 0) e.target.classList.add('delay-negative');
+                    
+                    saveSchedule(getDateKey(currentDate), schedule);
+                    renderSchedule(schedule);
+                });
+            });
+        }
+
+        // Recalcular horarios después de un retraso
+        function recalculateSchedule(schedule, fromIndex) {
+            const timeBetweenPushes = STANDARD_COKING_TIME / DAILY_PUSHES;
+            
+            for (let i = fromIndex; i < schedule.pushes.length; i++) {
+                const push = schedule.pushes[i];
+                const originalPushTime = new Date(push.pushTime);
+                
+                // Aplicar el retraso registrado
+                const actualPushTime = addMinutes(originalPushTime, push.delay || 0);
+                
+                // Si hay siguiente empuje, ajustarlo
+                if (i + 1 < schedule.pushes.length) {
+                    const nextPush = schedule.pushes[i + 1];
+                    const theoreticalNextTime = addMinutes(new Date(nextPush.pushTime), 0);
+                    const requiredNextTime = addMinutes(actualPushTime, timeBetweenPushes);
+                    
+                    // Calcular cuánto se desfasa del horario teórico
+                    const deviationMinutes = (requiredNextTime - theoreticalNextTime) / 60000;
+                    
+                    // Si la desviación es mayor al tiempo de maniobra, afecta al siguiente
+                    if (deviationMinutes > MANEUVER_TIME) {
+                        const carriedDelay = deviationMinutes - MANEUVER_TIME;
+                        nextPush.theoreticalDelay = Math.round(carriedDelay);
+                        
+                        // Intentar recuperar hasta 15 minutos
+                        const recovery = Math.min(carriedDelay, ADJUSTMENT_TIME);
+                        // El siguiente empuje puede intentar adelantarse para compensar
+                        // pero solo si no tiene ya un retraso registrado
+                        if ((nextPush.delay || 0) === 0) {
+                            nextPush.theoreticalDelay = Math.round(carriedDelay - recovery);
+                        }
+                    } else if (deviationMinutes < -MANEUVER_TIME) {
+                        // Si vamos muy adelantados, podemos absorber retrasos futuros
+                        nextPush.theoreticalDelay = Math.round(deviationMinutes + MANEUVER_TIME);
+                    } else {
+                        // Dentro del margen de maniobra, no hay impacto
+                        nextPush.theoreticalDelay = 0;
+                    }
+                }
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentDate').textContent = formatDate(currentDate);
+            const schedule = loadSchedule(getDateKey(currentDate));
+            renderSchedule(schedule);
+        }
+
+        // Event listeners
+        document.getElementById('prevDay').addEventListener('click', () => {
+            currentDate.setDate(currentDate.getDate() - 1);
+            updateDisplay();
+        });
+
+        document.getElementById('nextDay').addEventListener('click', () => {
+            currentDate.setDate(currentDate.getDate() + 1);
+            updateDisplay();
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            const schedule = generateSchedule(currentDate);
+            saveSchedule(getDateKey(currentDate), schedule);
+            updateDisplay();
+        });
+
+        document.getElementById('deleteBtnRight').addEventListener('click', () => {
+            if (confirm('¿Está seguro de que desea eliminar la programación del día ' + formatDate(currentDate) + ' y días siguientes?')) {
+                deleteFutureSchedules();
+                updateDisplay();
+            }
+        });
+
+        document.getElementById('deleteBtn').addEventListener('click', () => {
+            if (confirm('¿Está seguro de que desea eliminar la programación del día ' + formatDate(currentDate) + ' y días siguientes?')) {
+                deleteFutureSchedules();
+                updateDisplay();
+            }
+        });
+
+        // Inicialización
+        currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0);
+
+        // Generar programación inicial si no existe para hoy
+        const todayKey = getDateKey(currentDate);
+        if (!loadSchedule(todayKey)) {
+            const schedule = generateSchedule(currentDate);
+            saveSchedule(todayKey, schedule);
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
